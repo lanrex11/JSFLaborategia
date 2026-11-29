@@ -4,6 +4,12 @@ import eredua.JPAUtil;
 import eredua.domeinua.Erabiltzailea;
 import eredua.domeinua.LoginGertaera;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.TypedQuery;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.Root;
+
 import java.util.*;
 
 public class GertaerakDataAccess {
@@ -89,6 +95,75 @@ public class GertaerakDataAccess {
 		return result;
 	}
 
+	public List<LoginGertaera> getLoginGertaerakv1(String erabiltzaileaIzena) {
+		EntityManager em = JPAUtil.getEntityManager();
+		List<LoginGertaera> result = new ArrayList<LoginGertaera>();
+		try {
+			em.getTransaction().begin();
+			TypedQuery<LoginGertaera> q = em.createQuery(
+					"select lg from LoginGertaera lg inner join lg.erabiltzailea e where e.izena= :erabiltzaileaIzena",
+					LoginGertaera.class);
+			q.setParameter("erabiltzaileaIzena", erabiltzaileaIzena);
+			result = q.getResultList();
+			em.getTransaction().commit();
+		} catch (Exception e) {
+			if (em.getTransaction().isActive()) {
+				em.getTransaction().rollback();
+			}
+			throw e;
+		} finally {
+			em.close();
+		}
+		return result;
+	}
+
+	public List<LoginGertaera> getLoginGertaerakv2(String erabiltzaileaIzena) {
+		EntityManager em = JPAUtil.getEntityManager();
+		List<LoginGertaera> result = new ArrayList<LoginGertaera>();
+		try {
+			em.getTransaction().begin();
+			TypedQuery<LoginGertaera> q = em.createQuery(
+					"select lg from LoginGertaera lg where lg.erabiltzailea.izena=:erabiltzaileaIzena",
+					LoginGertaera.class);
+			q.setParameter("erabiltzaileaIzena", erabiltzaileaIzena);
+			result = q.getResultList();
+			em.getTransaction().commit();
+		} catch (Exception e) {
+			if (em.getTransaction().isActive()) {
+				em.getTransaction().rollback();
+			}
+			throw e;
+		} finally {
+			em.close();
+		}
+		return result;
+	}
+
+	public List<LoginGertaera> getLoginGertaerakv3(String erabiltzaileaIzena) {
+		EntityManager em = JPAUtil.getEntityManager();
+		List<LoginGertaera> result = new ArrayList<LoginGertaera>();
+		try {
+			em.getTransaction().begin();
+			CriteriaBuilder cb = em.getCriteriaBuilder();
+			CriteriaQuery<LoginGertaera> query = cb.createQuery(LoginGertaera.class);
+			Root<LoginGertaera> loginGertaera = query.from(LoginGertaera.class);
+			Join<LoginGertaera, Erabiltzailea> erabiltzailea = loginGertaera.join("erabiltzailea");
+			query.select(loginGertaera).where(cb.equal(erabiltzailea.get("izena"), erabiltzaileaIzena));
+			result = em.createQuery(query).getResultList();
+			em.getTransaction().commit();
+		} catch (Exception e) {
+			if (em.getTransaction().isActive()) {
+				em.getTransaction().rollback();
+			}
+			throw e;
+		} finally {
+			if (em.isOpen()) {
+				em.close();
+			}
+		}
+		return result;
+	}
+
 	public static void main(String[] args) {
 		GertaerakDataAccess e = new GertaerakDataAccess();
 		System.out.println("Gertaeren sorkuntza:"); //
@@ -98,23 +173,30 @@ public class GertaerakDataAccess {
 		e.createAndStoreErabiltzailea("Kepa", "126", "ikaslea");
 		e.createAndStoreLoginGertaera("Kepa", true, new Date());
 		e.createAndStoreLoginGertaera("Kepa", false, new Date());
-		List <Erabiltzailea> er=e.getErabiltzaileak();
+		List<Erabiltzailea> er = e.getErabiltzaileak();
 		System.out.println("3.1 => Erabiltzaileak:" + er);
-		List <LoginGertaera> lg=e.getLoginGertaerak();
-		System.out.println("3.1 => Login Gertaerak: "+lg);
-		
-		Erabiltzailea erab=lg.get(0).getErabiltzailea();
+		List<LoginGertaera> lg = e.getLoginGertaerak();
+		System.out.println("3.1 => Login Gertaerak: " + lg);
+
+		Erabiltzailea erab = lg.get(0).getErabiltzailea();
 		// lg.get(0) login gertaeratik erabiltzailea lortzen da: .getErabiltzailea()
-		System.out.println("3.2 => "+erab);
+		System.out.println("3.2 => " + erab);
+
+		List<LoginGertaera> lg1 = e.getLoginGertaerakv1(erab.getIzena());
+		System.out.println("3.3.1 => " + erab.getIzena() + "ren Login Gertaerak: " + lg1);
+		List<LoginGertaera> lg2 = e.getLoginGertaerakv2(erab.getIzena());
+		System.out.println("3.3.2 => " + erab.getIzena() + "ren Login Gertaerak: " + lg2);
+		List<LoginGertaera> lg3 = e.getLoginGertaerakv3(erab.getIzena());
+		System.out.println("3.3.3 => " + erab.getIzena() + "ren Login Gertaerak: " + lg3);
 	}
-	
+
 	/*
-	 Trantsakzio kanpoan: 	System.out.println("3.1 => Login Gertaerak: "+lg); --> 
-	 	Erabiltzailea eskuratzekoan, errorea altxa LAZYn
-	 Dena den, erabiltzaileen datuak atzitzen badira transakzioaren barruan: System.out.println
-		("get... "+result) instrukzioak behar ditu gertaeren datuak eta dagozkien erabiltzaileen datuak
-	 Orduan gertaeren datuak ondo erakusten dira (baita transakziotik kanpo ere,
-		erabiltzaileen datuak jadanik kargatu direlak: 		System.out.println("3.1 => Erabiltzaileak:" + er);
-		ondo egin du
+	 * Trantsakzio kanpoan: System.out.println("3.1 => Login Gertaerak: "+lg); -->
+	 * Erabiltzailea eskuratzekoan, errorea altxa LAZYn Dena den, erabiltzaileen
+	 * datuak atzitzen badira transakzioaren barruan: System.out.println
+	 * ("get... "+result) instrukzioak behar ditu gertaeren datuak eta dagozkien
+	 * erabiltzaileen datuak Orduan gertaeren datuak ondo erakusten dira (baita
+	 * transakziotik kanpo ere, erabiltzaileen datuak jadanik kargatu direlak:
+	 * System.out.println("3.1 => Erabiltzaileak:" + er); ondo egin du
 	 */
 }
