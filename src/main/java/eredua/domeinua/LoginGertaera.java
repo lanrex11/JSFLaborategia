@@ -64,4 +64,7 @@ public class LoginGertaera {
 		else
 			this.deskribapena = erabiltzailea.getIzena() + " login egiten saiatu da";
 	}
+	public String toString() { // LoginGertaera
+		return id+"/"+deskribapena+"/"+data+"/"+erabiltzailea+"/"+login;
+	}
 }

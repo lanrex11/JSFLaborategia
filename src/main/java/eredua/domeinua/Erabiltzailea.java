@@ -36,4 +36,7 @@ public class Erabiltzailea {
 	public void setPasahitza(String pasahitza) {
 		this.pasahitza = pasahitza;
 	}
+	public String toString() { // Erabiltzailea
+		return izena+"/"+pasahitza+"/"+mota;
+	}
 }
