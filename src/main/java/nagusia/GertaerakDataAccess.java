@@ -102,6 +102,10 @@ public class GertaerakDataAccess {
 		System.out.println("3.1 => Erabiltzaileak:" + er);
 		List <LoginGertaera> lg=e.getLoginGertaerak();
 		System.out.println("3.1 => Login Gertaerak: "+lg);
+		
+		Erabiltzailea erab=lg.get(0).getErabiltzailea();
+		// lg.get(0) login gertaeratik erabiltzailea lortzen da: .getErabiltzailea()
+		System.out.println("3.2 => "+erab);
 	}
 	
 	/*
