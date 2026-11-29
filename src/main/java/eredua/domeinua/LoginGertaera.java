@@ -4,6 +4,7 @@ import java.util.Date;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 
@@ -14,8 +15,17 @@ public class LoginGertaera {
 	private Long id;
 	private String deskribapena;
 	private Date data;
-	@ManyToOne
+	@ManyToOne(fetch=FetchType.LAZY)	
 	private Erabiltzailea erabiltzailea;
+	/*
+	• Pairugabe (EAGER) estrategiarekin login gertaera bat datu-basetik kargatzen den
+	une berean bere erabiltzailearen datuak ere kargatuko dira.
+	
+	• Alfer (lAZY) estrategiarekin, berriz, erabiltzailearen datuak ez dira une berean
+	kargatuko. Bakarrik erabiltzailearen datuak atzitu nahi direnean kargatuko dira,
+	baldin eta oraindik login gertaeraren datu-basearekiko konexioa irekita dago.
+	 */
+	
 	private boolean login;
 
 	public LoginGertaera() {
