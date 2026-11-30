@@ -90,13 +90,13 @@ public class GertaerakDataAccess {
 			lg.setErabiltzailea(e);
 			lg.setLogin(login);
 			lg.setData(data);
-			
-			//lg-k e ezagutzen du, baina e-k ez du lg ezagutzen: persistentzia gaizki !!!
-			HashSet<LoginGertaera> gs = new HashSet<LoginGertaera>();
-			gs.add(lg);
-			e.setGertaerak(gs); // Memoria nagusian e-ri lg esleitzen zaio
-			em.persist(e);
-			//em.persist(lg);
+
+			// lg-k e ezagutzen du, baina e-k ez du lg ezagutzen: persistentzia gaizki !!!
+			// HashSet<LoginGertaera> gs = new HashSet<LoginGertaera>();
+			// gs.add(lg);
+			// e.setGertaerak(gs); // Memoria nagusian e-ri lg esleitzen zaio
+			// em.persist(e);
+			em.persist(lg);
 			em.getTransaction().commit();
 		} catch (Exception ex) {
 			if (em.getTransaction().isActive()) {
@@ -244,6 +244,27 @@ public class GertaerakDataAccess {
 		return true;
 	}
 
+	public Erabiltzailea getErabiltzailea(String erabiltzaileaIzena) {
+		EntityManager em = JPAUtil.getEntityManager();
+		Erabiltzailea result = null;
+		try {
+			em.getTransaction().begin();
+			TypedQuery<Erabiltzailea> q = em.createQuery(
+					"select e from Erabiltzailea e where e.izena= :erabiltzaileaIzena", Erabiltzailea.class);
+			q.setParameter("erabiltzaileaIzena", erabiltzaileaIzena);
+			result = q.getSingleResult();
+			em.getTransaction().commit();
+		} catch (Exception e) {
+			if (em.getTransaction().isActive()) {
+				em.getTransaction().rollback();
+			}
+			System.out.println("Errorea erabiltzailea errekuperatzean: " + e.getMessage());
+		} finally {
+			em.close();
+		}
+		return result;
+	}
+
 	public static void main(String[] args) {
 		GertaerakDataAccess e = new GertaerakDataAccess();
 		System.out.println("Gertaeren sorkuntza:"); //
@@ -280,12 +301,16 @@ public class GertaerakDataAccess {
 		boolean res = e.deleteErabiltzailea("Nekane");
 		System.out.println(res);
 		System.out.println("4.2.2 => " + e.getLoginGertaerak());
-		
-		
-		erab= e.createAndStoreErabiltzaileaLoginGertaeraBatekin("Peru","128","ikaslea",true,new Date());
+
+		erab = e.createAndStoreErabiltzaileaLoginGertaeraBatekin("Peru", "128", "ikaslea", true, new Date());
 		System.out.println("4.3.1 => " + e.getErabiltzaileak());
-		System.out.println("4.3.2 => Erabiltzailea: " +erab+" Bere gertaerak: "+erab.getGertaerak());
+		System.out.println("4.3.2 => Erabiltzailea: " + erab + " Bere gertaerak: " + erab.getGertaerak());
 		System.out.println("4.3.3 => " + e.getLoginGertaerak());
+
+		System.out.println("4.4 => Erabiltzailea: " + erab); // Peru izango da
+		System.out.println("4.4.1 => " + erab.getGertaerak()); // erab objektuak ez du login gertaerarik
+		erab = e.getErabiltzailea("Peru");
+		System.out.println("4.4.2 => " + erab.getGertaerak()); // Orain bai: datu-basetik ekarri da eta!!
 	}
 
 	/*
