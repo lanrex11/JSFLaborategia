@@ -3,6 +3,7 @@ package eredua.domeinua;
 import java.util.Date;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -14,6 +15,7 @@ public class LoginGertaera {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 	private String deskribapena;
+	@Column(nullable = false)
 	private Date data;
 	@ManyToOne(targetEntity=Erabiltzailea.class, fetch=FetchType.EAGER)	
 	private Erabiltzailea erabiltzailea;

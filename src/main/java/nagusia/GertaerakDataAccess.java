@@ -4,6 +4,7 @@ import eredua.JPAUtil;
 import eredua.domeinua.Erabiltzailea;
 import eredua.domeinua.LoginGertaera;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceException;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
@@ -11,6 +12,9 @@ import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Root;
 
 import java.util.*;
+
+import org.hibernate.PropertyValueException;
+import org.hibernate.exception.ConstraintViolationException;
 
 public class GertaerakDataAccess {
 	public GertaerakDataAccess() {
@@ -44,9 +48,20 @@ public class GertaerakDataAccess {
 			em.getTransaction().begin();
 			e.setErabiltzailea((Erabiltzailea) em.find(Erabiltzailea.class, erabiltzailea));
 			e.setLogin(login);
+			// if (data!=null)
 			e.setData(data);
+			// else throw new Exception("data falta da");
 			em.persist(e);
 			em.getTransaction().commit();
+		} catch (PersistenceException ex) {
+			e = null;
+			if (em.getTransaction().isActive()) {
+				em.getTransaction().rollback();
+			}
+			if (ex.getCause() instanceof ConstraintViolationException
+					|| ex.getCause() instanceof PropertyValueException) {
+				System.out.println("Errorea: data falta da");
+			}
 		} catch (Exception ex) {
 			System.out.println("Errorea: erabiltzailea ez da existitzen: " + ex.toString());
 			e = null;
@@ -188,8 +203,11 @@ public class GertaerakDataAccess {
 		System.out.println("3.3.2 => " + erab.getIzena() + "ren Login Gertaerak: " + lg2);
 		List<LoginGertaera> lg3 = e.getLoginGertaerakv3(erab.getIzena());
 		System.out.println("3.3.3 => " + erab.getIzena() + "ren Login Gertaerak: " + lg3);
-		
-		System.out.println("3.4 => "+erab.getGertaerak());
+
+		System.out.println("3.4 => " + erab.getGertaerak());
+
+		LoginGertaera lgAne = e.createAndStoreLoginGertaera("Ane", true, null);
+		System.out.println("4.1 => " + lgAne);
 	}
 
 	/*
