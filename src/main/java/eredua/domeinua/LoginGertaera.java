@@ -15,7 +15,7 @@ public class LoginGertaera {
 	private Long id;
 	private String deskribapena;
 	private Date data;
-	@ManyToOne(fetch=FetchType.EAGER)	
+	@ManyToOne(targetEntity=Erabiltzailea.class, fetch=FetchType.EAGER)	
 	private Erabiltzailea erabiltzailea;
 	/*
 	• Pairugabe (EAGER) estrategiarekin login gertaera bat datu-basetik kargatzen den

@@ -188,6 +188,8 @@ public class GertaerakDataAccess {
 		System.out.println("3.3.2 => " + erab.getIzena() + "ren Login Gertaerak: " + lg2);
 		List<LoginGertaera> lg3 = e.getLoginGertaerakv3(erab.getIzena());
 		System.out.println("3.3.3 => " + erab.getIzena() + "ren Login Gertaerak: " + lg3);
+		
+		System.out.println("3.4 => "+erab.getGertaerak());
 	}
 
 	/*
