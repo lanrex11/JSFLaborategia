@@ -3,6 +3,7 @@ package eredua.domeinua;
 import java.util.Date;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -17,7 +18,7 @@ public class LoginGertaera {
 	private String deskribapena;
 	@Column(nullable = false)
 	private Date data;
-	@ManyToOne(targetEntity=Erabiltzailea.class, fetch=FetchType.EAGER)	
+	@ManyToOne(targetEntity=Erabiltzailea.class,cascade = CascadeType.PERSIST, fetch=FetchType.EAGER)	
 	private Erabiltzailea erabiltzailea;
 	/*
 	• Pairugabe (EAGER) estrategiarekin login gertaera bat datu-basetik kargatzen den

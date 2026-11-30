@@ -2,6 +2,7 @@ package eredua.domeinua;
 
 import java.util.Set;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
@@ -23,7 +24,7 @@ public class Erabiltzailea {
 	 * 
 	 * LoginGertaera owner da Erabiltzailea duelako, eta Erabiltzailea ez du LoginGertaerea
 	 **/
-	@OneToMany(targetEntity = LoginGertaera.class, mappedBy = "erabiltzailea", fetch = FetchType.EAGER)
+	@OneToMany(targetEntity = LoginGertaera.class, mappedBy = "erabiltzailea", fetch = FetchType.EAGER, cascade = {CascadeType.REMOVE,CascadeType.PERSIST})          
 	private Set<LoginGertaera> gertaerak;
 
 	public Erabiltzailea() {

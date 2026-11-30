@@ -5,6 +5,7 @@ import eredua.domeinua.Erabiltzailea;
 import eredua.domeinua.LoginGertaera;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceException;
+import jakarta.persistence.Query;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
@@ -14,6 +15,7 @@ import jakarta.persistence.criteria.Root;
 import java.util.*;
 
 import org.hibernate.PropertyValueException;
+import org.hibernate.Session;
 import org.hibernate.exception.ConstraintViolationException;
 
 public class GertaerakDataAccess {
@@ -70,6 +72,41 @@ public class GertaerakDataAccess {
 			}
 		} finally {
 			em.close();
+		}
+		return e;
+	}
+
+	public Erabiltzailea createAndStoreErabiltzaileaLoginGertaeraBatekin(String izena, String pasahitza, String mota,
+			boolean login, Date data) {
+		EntityManager em = JPAUtil.getEntityManager();
+		Erabiltzailea e = new Erabiltzailea();
+		LoginGertaera lg = new LoginGertaera();
+		Set<LoginGertaera> gertaerak = new HashSet<LoginGertaera>();
+		try {
+			em.getTransaction().begin();
+			e.setIzena(izena);
+			e.setPasahitza(pasahitza);
+			e.setMota(mota);
+			lg.setErabiltzailea(e);
+			lg.setLogin(login);
+			lg.setData(data);
+			
+			//lg-k e ezagutzen du, baina e-k ez du lg ezagutzen: persistentzia gaizki !!!
+			HashSet<LoginGertaera> gs = new HashSet<LoginGertaera>();
+			gs.add(lg);
+			e.setGertaerak(gs); // Memoria nagusian e-ri lg esleitzen zaio
+			em.persist(e);
+			//em.persist(lg);
+			em.getTransaction().commit();
+		} catch (Exception ex) {
+			if (em.getTransaction().isActive()) {
+				em.getTransaction().rollback();
+				System.out.println("Errorea: " + ex.toString());
+			}
+		} finally {
+			if (em.isOpen()) {
+				em.close();
+			}
 		}
 		return e;
 	}
@@ -179,6 +216,34 @@ public class GertaerakDataAccess {
 		return result;
 	}
 
+	public boolean deleteErabiltzailea(String erabiltzailea) {
+		EntityManager em = JPAUtil.getEntityManager();
+		try {
+			em.getTransaction().begin();
+			Erabiltzailea e = (Erabiltzailea) em.find(Erabiltzailea.class, erabiltzailea);
+			// Bere LoginGertaerak ezabatu --> ezabatu bezala agertu baina ez da kentzen
+			// print-ean
+			// Query q = em.createQuery("delete from LoginGertaera where erabiltzailea =
+			// :erab");
+			// q.setParameter("erab", e);
+			// System.out.println(q.executeUpdate());
+
+			em.remove(e);
+			em.getTransaction().commit();
+		} catch (Exception e) {
+			if (em.getTransaction().isActive()) {
+				em.getTransaction().rollback();
+				System.out.println("Errorea: " + e.toString());
+				return false;
+			}
+		} finally {
+			if (em.isOpen()) {
+				em.close();
+			}
+		}
+		return true;
+	}
+
 	public static void main(String[] args) {
 		GertaerakDataAccess e = new GertaerakDataAccess();
 		System.out.println("Gertaeren sorkuntza:"); //
@@ -208,6 +273,19 @@ public class GertaerakDataAccess {
 
 		LoginGertaera lgAne = e.createAndStoreLoginGertaera("Ane", true, null);
 		System.out.println("4.1 => " + lgAne);
+
+		e.createAndStoreErabiltzailea("Nekane", "127", "ikaslea");
+		e.createAndStoreLoginGertaera("Nekane", true, new Date());
+		System.out.println("4.2.1 => " + e.getLoginGertaerak());
+		boolean res = e.deleteErabiltzailea("Nekane");
+		System.out.println(res);
+		System.out.println("4.2.2 => " + e.getLoginGertaerak());
+		
+		
+		erab= e.createAndStoreErabiltzaileaLoginGertaeraBatekin("Peru","128","ikaslea",true,new Date());
+		System.out.println("4.3.1 => " + e.getErabiltzaileak());
+		System.out.println("4.3.2 => Erabiltzailea: " +erab+" Bere gertaerak: "+erab.getGertaerak());
+		System.out.println("4.3.3 => " + e.getLoginGertaerak());
 	}
 
 	/*
